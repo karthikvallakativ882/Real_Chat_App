@@ -382,19 +382,19 @@ const Workspace = () => {
         )}
         {!msg.isDeletedForEveryone && ( 
           <div
-            className={`absolute z-20 opacity-100 md:opacity-0 md:group-hover:opacity-100 pointer-events-auto md:pointer-events-none md:group-hover:pointer-events-auto transition ${
+            className={`absolute z-20 w-max opacity-100 md:opacity-0 md:group-hover:opacity-100 pointer-events-auto md:pointer-events-none md:group-hover:pointer-events-auto transition ${
               isThreadView
-                ? "right-0 -top-2"
+                ? "right-0 -top-3"
                 : isMe
                 ? "right-0 -bottom-8 md:bottom-auto md:top-5 md:right-full md:left-auto md:pr-2"
                 : "left-0 -bottom-8 md:bottom-auto md:top-5 md:left-full md:right-auto md:pl-2"
             }`}
           >
-            <div className="flex gap-3 text-[11px] font-semibold bg-white border shadow-sm rounded-lg p-1 w-max">
+            <div className="flex items-center gap-2 text-[11px] font-semibold bg-white border shadow-sm rounded-lg px-2 py-1 w-max">
               <div className="relative">
                 <button onClick={() => setShowPickerFor(showPickerFor === msg._id ? null : msg._id)} className="hover:bg-gray-100 p-1 rounded">😀</button>
                 {showPickerFor === msg._id && (
-                  <div className="absolute top-8 md:top-auto md:bottom-8 -left-4 bg-white border shadow-xl rounded-lg p-2 flex gap-1 z-50 w-max">
+                  <div className={`absolute top-8 md:top-auto md:bottom-8 ${isMe && !isThreadView ? "right-0" : "left-0"} bg-white border shadow-xl rounded-lg p-2 flex gap-1 z-50 w-max`}>
                     {EMOJIS.map(e => <button key={e} onClick={() => handleReaction(msg._id, e)} className="hover:bg-gray-100 text-lg p-1 rounded transition hover:scale-125">{e}</button>)}
                   </div>
                 )}
