@@ -48,6 +48,17 @@ const Workspace = () => {
   useEffect(() => { activeDestRef.current = activeDestination; }, [activeDestination]);
   useEffect(() => { activeThreadRef.current = activeThread; }, [activeThread]);
 
+  useEffect(() => {
+    if (!showPickerFor) return;
+    const handleClickOutside = (e) => {
+      if (!e.target.closest("[data-emoji-picker]")) {
+        setShowPickerFor(null);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [showPickerFor]);
+
   const handleLogout = () => {
     if (window.confirm("Are you sure you want to log out?")) {
       localStorage.removeItem("user");
@@ -382,7 +393,12 @@ const Workspace = () => {
         )}
         {!msg.isDeletedForEveryone && ( 
           <div
-            className={`absolute z-20 w-max opacity-100 md:opacity-0 md:group-hover:opacity-100 pointer-events-auto md:pointer-events-none md:group-hover:pointer-events-auto transition ${
+            data-emoji-picker
+            className={`absolute z-20 w-max transition ${
+              showPickerFor === msg._id
+                ? "opacity-100 pointer-events-auto"
+                : "opacity-100 md:opacity-0 md:group-hover:opacity-100 pointer-events-auto md:pointer-events-none md:group-hover:pointer-events-auto"
+            } ${
               isThreadView
                 ? "right-0 -top-3"
                 : isMe
@@ -394,8 +410,10 @@ const Workspace = () => {
               <div className="relative">
                 <button onClick={() => setShowPickerFor(showPickerFor === msg._id ? null : msg._id)} className="hover:bg-gray-100 p-1 rounded">😀</button>
                 {showPickerFor === msg._id && (
-                  <div className={`absolute top-8 md:top-auto md:bottom-8 ${isMe && !isThreadView ? "right-0" : "left-0"} bg-white border shadow-xl rounded-lg p-2 flex gap-1 z-50 w-max`}>
-                    {EMOJIS.map(e => <button key={e} onClick={() => handleReaction(msg._id, e)} className="hover:bg-gray-100 text-lg p-1 rounded transition hover:scale-125">{e}</button>)}
+                  <div className={`absolute top-full pt-1 ${isMe && !isThreadView ? "right-0" : "left-0"} z-50 w-max`}>
+                    <div className="bg-white border shadow-xl rounded-lg p-2 flex gap-1">
+                      {EMOJIS.map(e => <button key={e} onClick={() => handleReaction(msg._id, e)} className="hover:bg-gray-100 text-lg p-1 rounded transition hover:scale-125">{e}</button>)}
+                    </div>
                   </div>
                 )}
               </div>
