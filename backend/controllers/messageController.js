@@ -182,3 +182,30 @@ export const clearChat = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+
+
+// NEW: SEARCH MESSAGES
+export const searchMessages = async (req, res) => {
+  try {
+    const { destinationId } = req.params;
+    const { query } = req.query; 
+    const userId = req.user;
+
+    if (!query) return res.status(400).json({ message: "Search query is required" });
+
+    // Find messages in the chat room that match the search query (case-insensitive)
+    const messages = await MessageModel.find({
+      $or: [
+        { senderId: userId, receiverId: destinationId },
+        { senderId: destinationId, receiverId: userId }
+      ],
+      text: { $regex: query, $options: "i" },
+      deletedFor: { $ne: userId } // Ensure we don't return messages the user deleted
+    }).populate("senderId", "username profilePic")
+      .sort({ createdAt: 1 });
+
+    res.status(200).json(messages);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
